@@ -1,0 +1,207 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>KOURA DZ</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#090909;color:white;
+font-family:Arial,sans-serif;padding-bottom:80px
+}
+header{
+background:#151515;padding:20px;
+border-bottom:2px solid #c9a23c;
+display:flex;justify-content:space-between;
+align-items:center
+}
+.logo{font-size:25px;color:#e4bd59;font-weight:bold}
+.logo span{color:white}
+.container{padding:16px}
+.banner{
+background:linear-gradient(120deg,#3a2c0c,#151515);
+border:1px solid #c9a23c;border-radius:15px;
+padding:20px;margin-top:15px
+}
+.banner h2{color:#e4bd59;margin:0 0 10px}
+.gold{color:#e4bd59}
+h3{font-size:18px}
+.tabs{display:flex;gap:8px;overflow:auto}
+.tabs button{
+background:#222;color:white;border:1px solid #444;
+border-radius:20px;padding:10px 17px;white-space:nowrap
+}
+.tabs button.active{background:#c9a23c;color:black}
+.match{
+background:#191919;border:1px solid #333;
+border-radius:13px;padding:16px;margin:12px 0
+}
+.match-head{
+display:flex;justify-content:space-between;
+color:#aaa;font-size:12px;margin-bottom:18px
+}
+.teams{display:flex;justify-content:space-around;
+align-items:center;text-align:center}
+.team{width:36%;font-weight:bold}
+.emoji{display:block;font-size:30px;margin-bottom:8px}
+.score{font-size:23px;color:#e4bd59;font-weight:bold}
+.status{text-align:center;color:#e4bd59;margin-top:14px;font-size:12px}
+.section{display:none}
+.section.active{display:block}
+.card{
+background:#191919;padding:16px;
+border-radius:12px;margin:12px 0;
+border:1px solid #333
+}
+nav{
+position:fixed;bottom:0;left:0;right:0;
+background:#151515;border-top:1px solid #c9a23c;
+display:flex;justify-content:space-around;
+padding:12px 0
+}
+nav button{
+background:none;border:0;color:#aaa;font-size:12px
+}
+nav button.active{color:#e4bd59}
+nav span{display:block;font-size:21px;margin-bottom:4px}
+small{color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">⚽ KOURA <span>DZ</span></div>
+<small>كرة القدم الجزائرية والعالمية</small>
+</header>
+
+<div class="container">
+
+<div class="banner">
+<h2>مرحبا بك في KOURA DZ 🏆</h2>
+<p>كل أخبار ونتائج كرة القدم في مكان واحد</p>
+<p class="gold" id="date"></p>
+</div>
+
+<section id="home" class="section active">
+<h3>⚽ مباريات اليوم</h3>
+<div class="tabs">
+<button class="active" onclick="filter('all',this)">الكل</button>
+<button onclick="filter('live',this)">🔴 مباشر</button>
+<button onclick="filter('upcoming',this)">القادمة</button>
+</div>
+<div id="matches"></div>
+<p><small>النتائج الحالية تجريبية وليست مباشرة.</small></p>
+</section>
+
+<section id="leagues" class="section">
+<h3>🏆 الدوريات</h3>
+<div class="card">🇩🇿 الدوري الجزائري</div>
+<div class="card">🏴 الدوري الإنجليزي</div>
+<div class="card">🇪🇸 الدوري الإسباني</div>
+<div class="card">🇮🇹 الدوري الإيطالي</div>
+<div class="card">🇩🇪 الدوري الألماني</div>
+<div class="card">🇫🇷 الدوري الفرنسي</div>
+</section>
+
+<section id="news" class="section">
+<h3>📰 أخبار كرة القدم</h3>
+<div class="card">
+<h3 class="gold">🇩🇿 المنتخب الجزائري</h3>
+<p>تابع آخر أخبار محاربي الصحراء.</p>
+</div>
+<div class="card">
+<h3 class="gold">🌍 كرة القدم العالمية</h3>
+<p>أخبار الأندية والنجوم والبطولات.</p>
+</div>
+</section>
+
+<section id="favorites" class="section">
+<h3>⭐ فريقي المفضل</h3>
+<div class="card">
+<select id="team" onchange="saveTeam()"
+style="width:100%;padding:12px;background:#222;color:white;border:1px solid #c9a23c;border-radius:8px">
+<option value="">اختر فريقك</option>
+<option>ريال مدريد</option>
+<option>برشلونة</option>
+<option>مانشستر سيتي</option>
+<option>ليفربول</option>
+<option>مولودية الجزائر</option>
+<option>شباب بلوزداد</option>
+<option>اتحاد العاصمة</option>
+</select>
+<p id="selected" class="gold"></p>
+</div>
+</section>
+
+</div>
+
+<nav>
+<button class="active" onclick="show('home',this)">
+<span>🏠</span>الرئيسية</button>
+<button onclick="show('leagues',this)">
+<span>🏆</span>الدوريات</button>
+<button onclick="show('news',this)">
+<span>📰</span>الأخبار</button>
+<button onclick="show('favorites',this)">
+<span>⭐</span>المفضلة</button>
+</nav>
+
+<script>
+document.getElementById('date').textContent=
+new Date().toLocaleDateString('ar-DZ');
+
+const games=[
+{league:'الدوري الإسباني',home:'ريال مدريد',away:'برشلونة',h:'⚪',a:'🔵',score:'2 - 1',type:'live',status:'مثال تجريبي'},
+{league:'الدوري الإنجليزي',home:'ليفربول',away:'مانشستر سيتي',h:'🔴',a:'🔵',score:'0 - 0',type:'upcoming',status:'موعد تجريبي'},
+{league:'الدوري الجزائري',home:'مولودية الجزائر',away:'شباب بلوزداد',h:'🟢',a:'🔴',score:'1 - 1',type:'live',status:'مثال تجريبي'}
+];
+
+function render(list){
+document.getElementById('matches').innerHTML=list.map(g=>`
+<div class="match">
+<div class="match-head">
+<span>${g.league}</span><span>⚽</span>
+</div>
+<div class="teams">
+<div class="team"><span class="emoji">${g.h}</span>${g.home}</div>
+<div class="score">${g.score}</div>
+<div class="team"><span class="emoji">${g.a}</span>${g.away}</div>
+</div>
+<div class="status">${g.status}</div>
+</div>`).join('');
+}
+
+function filter(type,btn){
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+render(type==='all'?games:games.filter(g=>g.type===type));
+}
+
+function show(id,btn){
+document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+
+function saveTeam(){
+let t=document.getElementById('team').value;
+localStorage.setItem('favoriteTeam',t);
+document.getElementById('selected').textContent=
+t?'فريقك المفضل هو: '+t:'';
+}
+
+let old=localStorage.getItem('favoriteTeam');
+if(old){
+document.getElementById('team').value=old;
+document.getElementById('selected').textContent='فريقك المفضل هو: '+old;
+}
+
+render(games);
+</script>
+</body>
+  </html>
+  
